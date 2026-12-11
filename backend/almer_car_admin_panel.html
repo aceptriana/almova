@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALMER CAR - Admin Panel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        almer: {
+                            gold: '#D97706',
+                            goldLight: '#F59E0B',
+                            goldBg: '#FEF3C7',
+                            dark: '#0B0F19',
+                            darkCard: '#151C2C',
+                            slate: '#1E293B',
+                            bg: '#F3F5F9'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F3F5F9;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        .bg-gold-gradient {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+        .bg-dark-sidebar {
+            background: linear-gradient(180deg, #0B0F17 0%, #111827 100%);
+        }
+        .pulse-gold {
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+            animation: pulse-gold-anim 2s infinite;
+        }
+        @keyframes pulse-gold-anim {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+    <!-- Mobile Header Bar -->
+    <div class="lg:hidden bg-almer-dark text-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 border-b border-slate-800">
+        <div class="flex items-center space-x-3">
+            <button id="mobileMenuBtn" class="p-2 text-slate-300 hover:text-white focus:outline-none">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center font-bold text-slate-900">A</div>
+                <span class="font-bold text-sm tracking-wide">ALMER CAR</span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <div class="relative">
+                <i class="fa-regular fa-bell text-slate-300 text-lg"></i>
+                <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">3</span>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-amber-200 text-amber-900 font-bold flex items-center justify-center text-xs">SA</div>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity duration-300 opacity-0"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-64 bg-dark-sidebar text-slate-300 z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col justify-between overflow-y-auto border-r border-slate-800/80">
+        <div>
+            <!-- Logo Section -->
+            <div class="p-5 flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-black text-xl">
+                    A
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-white text-base tracking-tight leading-none">ALMER CAR</h1>
+                    <span class="text-[10px] text-amber-500 font-semibold tracking-widest uppercase">ADMIN PANEL</span>
+                </div>
+            </div>
+
+            <!-- Workplace Profile Widget -->
+            <div class="mx-4 mb-5 p-3 rounded-xl bg-slate-900/80 border border-slate-800/90 flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-900 font-bold flex items-center justify-center text-sm flex-shrink-0">
+                    A
+                </div>
+                <div class="overflow-hidden">
+                    <h4 class="text-xs font-bold text-white truncate">Almer Operations</h4>
+                    <p class="text-[11px] text-slate-400 truncate">Workplace · Admin</p>
+                    <div class="flex items-center space-x-1.5 mt-0.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="text-[10px] text-emerald-400 font-medium">Online</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Navigation -->
+            <div class="px-4">
+                <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 px-3">Menu Utama</div>
+                <nav class="space-y-1">
+                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-amber-400 border-l-4 border-amber-500 transition-all shadow-sm">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-house text-sm w-4 text-center text-amber-400"></i>
+                            <span>Dashboard</span>
+                        </div>
+                    </a>
+                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-car text-sm w-4 text-center"></i>
+                            <span>Perjalanan</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
+                    </a>
+                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-id-card text-sm w-4 text-center"></i>
+                            <span>Driver</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
+                    </a>
+                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-users text-sm w-4 text-center"></i>
+                            <span>Pelanggan</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
+                    </a>
+                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-wallet text-sm w-4 text-center"></i>
+                            <span>Transaksi</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
+                    </a>
+                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-ticket text-sm w-4 text-center"></i>
+                            <span>Promo & Voucher</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
+                    </a>
+                    <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-gear text-sm w-4 text-center"></i>
+                            <span>Pengaturan</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-600"></i>
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Sidebar Bottom Area -->
+        <div class="p-4 space-y-3">
+            <!-- Promo Card -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-amber-950/40 p-3.5 border border-amber-500/20 shadow-xl">
+                <div class="flex items-center space-x-2 mb-1">
+                    <span class="text-[9px] font-black tracking-widest text-amber-400 uppercase bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/30">ALMOVA</span>
+                </div>
+                <h3 class="text-xs font-bold text-white">ALMOVA</h3>
+                <p class="text-[10px] text-slate-400 mb-3">Lebih Dekat, Lebih Nyaman</p>
+                <button class="w-full bg-gold-gradient text-slate-950 hover:bg-amber-400 text-xs font-bold py-2 px-3 rounded-xl transition-all duration-200 flex items-center justify-center space-x-1 shadow-md shadow-amber-500/20 active:scale-95">
+                    <span>Upgrade Sekarang</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </button>
+            </div>
+
+            <!-- Footer Links & Weather -->
+            <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                <a href="#" class="flex items-center space-x-2 text-xs text-slate-400 hover:text-slate-200 px-1 py-1">
+                    <i class="fa-solid fa-circle-question text-sm w-4 text-center"></i>
+                    <span>Bantuan & Dukungan</span>
+                </a>
+                <div class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-slate-900/50 text-xs text-slate-400">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-sun text-amber-400 text-sm"></i>
+                        <span class="font-medium text-slate-200">28°C</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400">Jakarta, ID</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Layout -->
+    <main class="flex-1 lg:ml-64 flex flex-col min-h-screen relative overflow-y-auto">
+        <!-- Soft Background Ambient Glows -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-amber-200/30 rounded-full filter blur-3xl pointer-events-none -z-10"></div>
+        <div class="absolute top-1/3 left-1/4 w-80 h-80 bg-blue-200/20 rounded-full filter blur-3xl pointer-events-none -z-10"></div>
+
+        <!-- Top Navigation Bar (Desktop) -->
+        <header class="hidden lg:flex items-center justify-between px-8 py-4 bg-white/70 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200/60">
+            <!-- Search Bar -->
+            <div class="relative w-96">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" placeholder="Cari menu, laporan, atau pelanggan..." class="w-full pl-10 pr-4 py-2 bg-slate-100/80 hover:bg-slate-100 focus:bg-white text-xs font-medium text-slate-700 placeholder-slate-400 rounded-xl border border-transparent focus:border-amber-400 focus:outline-none transition-all">
+            </div>
+
+            <!-- Right User / Notification Controls -->
+            <div class="flex items-center space-x-4">
+                <button class="relative p-2.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 text-slate-600 transition-all focus:outline-none">
+                    <i class="fa-regular fa-bell text-base"></i>
+                    <span class="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-white">3</span>
+                </button>
+
+                <div class="flex items-center space-x-3 pl-2 border-l border-slate-200">
+                    <div class="w-9 h-9 rounded-full bg-amber-200 text-amber-900 font-bold flex items-center justify-center text-xs shadow-sm">
+                        SA
+                    </div>
+                    <div class="flex items-center space-x-1 cursor-pointer">
+                        <span class="text-xs font-bold text-slate-800">Super Admin</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Content Container -->
+        <div class="p-4 sm:p-6 lg:p-8 space-y-6">
+
+            <!-- Dashboard Welcome & Action Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-amber-100/80 text-amber-800 text-xs font-semibold mb-1.5 border border-amber-200/50">
+                        <span>Selamat datang, Super Admin</span>
+                        <span>👋</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pantau performa operasional dan aktivitas platform Anda secara real-time.</p>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="flex items-center space-x-3 self-start sm:self-auto">
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 px-3.5 py-2.5 bg-white text-slate-700 rounded-xl border border-slate-200 shadow-sm hover:border-slate-300 text-xs font-semibold transition-all">
+                            <i class="fa-regular fa-calendar text-slate-500"></i>
+                            <span>5 – 10 November 2026</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </button>
+                    </div>
+
+                    <button class="flex items-center space-x-2 px-4 py-2.5 bg-gold-gradient text-slate-950 font-bold rounded-xl shadow-md shadow-amber-500/20 hover:brightness-105 active:scale-95 text-xs transition-all">
+                        <i class="fa-solid fa-download text-xs"></i>
+                        <span>Export Laporan</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top 4 Summary Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                <!-- Metric 1: Total Perjalanan -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg font-bold">
+                                <i class="fa-solid fa-car-side"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500">Total Perjalanan</span>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 tracking-tight">1.284</div>
+                        <div class="flex items-center space-x-1 mt-1 text-[11px] text-emerald-600 font-semibold">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            <span>12.5%</span>
+                            <span class="text-slate-400 font-normal">dibanding periode lalu</span>
+                        </div>
+                    </div>
+                    <!-- Mini Sparkline Canvas -->
+                    <div class="h-10 mt-3">
+                        <canvas id="sparkline1"></canvas>
+                    </div>
+                </div>
+
+                <!-- Metric 2: Pendapatan Platform -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg font-bold">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500">Pendapatan Platform</span>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 tracking-tight">Rp 18,4 jt</div>
+                        <div class="flex items-center space-x-1 mt-1 text-[11px] text-emerald-600 font-semibold">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            <span>21.6%</span>
+                            <span class="text-slate-400 font-normal">dibanding periode lalu</span>
+                        </div>
+                    </div>
+                    <div class="h-10 mt-3">
+                        <canvas id="sparkline2"></canvas>
+                    </div>
+                </div>
+
+                <!-- Metric 3: Driver Online -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg font-bold">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500">Driver Online</span>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 tracking-tight">86</div>
+                        <div class="flex items-center space-x-1 mt-1 text-[11px] text-emerald-600 font-semibold">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            <span>6.8%</span>
+                            <span class="text-slate-400 font-normal">dari 1.124 driver</span>
+                        </div>
+                    </div>
+                    <div class="h-10 mt-3">
+                        <canvas id="sparkline3"></canvas>
+                    </div>
+                </div>
+
+                <!-- Metric 4: Total Pelanggan -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg font-bold">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500">Total Pelanggan</span>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 tracking-tight">3.842</div>
+                        <div class="flex items-center space-x-1 mt-1 text-[11px] text-emerald-600 font-semibold">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            <span>15.2%</span>
+                            <span class="text-slate-400 font-normal">pelanggan baru</span>
+                        </div>
+                    </div>
+                    <div class="h-10 mt-3">
+                        <canvas id="sparkline4"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Middle Section: Revenue Chart & Service Distribution -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- Left 2 Cols: Revenue Statistics Area Chart -->
+                <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                    <!-- Chart Header -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-chart-column"></i>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base">Statistik Pendapatan</h3>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">Total pendapatan minggu ini</p>
+                        </div>
+
+                        <!-- Filter Pill Buttons -->
+                        <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold self-start sm:self-auto">
+                            <button class="px-3 py-1.5 rounded-lg bg-slate-900 text-white shadow-sm transition-all">7 Hari</button>
+                            <button class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all">30 Hari</button>
+                            <button class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all">90 Hari</button>
+                        </div>
+                    </div>
+
+                    <!-- Total Amount Banner -->
+                    <div class="flex items-baseline space-x-3 mb-4">
+                        <span class="text-slate-500 text-xs">Total Pendapatan</span>
+                        <div class="text-2xl font-extrabold text-slate-900">Rp 18.420.000</div>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">+8.2%</span>
+                    </div>
+
+                    <!-- Main Chart Canvas Area -->
+                    <div class="w-full h-64 sm:h-72">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Right 1 Col: Service Distribution Donut Chart -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <!-- Card Header -->
+                        <div class="flex items-center space-x-2 mb-1">
+                            <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-pie-chart"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base">Distribusi Layanan</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">Komposisi layanan yang digunakan</p>
+
+                        <!-- Donut Chart Container with Center Text Overlay -->
+                        <div class="relative w-48 h-48 mx-auto my-2 flex items-center justify-center">
+                            <canvas id="distributionChart"></canvas>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span class="text-xl font-extrabold text-slate-900 leading-tight">1.284</span>
+                                <span class="text-[11px] text-slate-400 font-medium">Total Pesanan</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Legends List -->
+                    <div class="space-y-2.5 mt-4 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                <span class="font-semibold text-slate-700">Car Regular</span>
+                            </div>
+                            <span class="font-extrabold text-slate-900">52%</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-3 h-3 rounded-full bg-slate-900"></span>
+                                <span class="font-semibold text-slate-700">Car Premium</span>
+                            </div>
+                            <span class="font-extrabold text-slate-900">34%</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-3 h-3 rounded-full bg-blue-400"></span>
+                                <span class="font-semibold text-slate-700">Car Electric</span>
+                            </div>
+                            <span class="font-extrabold text-slate-900">14%</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Section: Area Operasional Map & Recent Activities -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- Left 2 Cols: Area Operasional Visual Map -->
+                <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Area Operasional</h3>
+                                <p class="text-xs text-slate-500">Peta sebaran perjalanan di kota</p>
+                            </div>
+                        </div>
+
+                        <!-- City Selector Dropdown -->
+                        <div class="relative">
+                            <button class="flex items-center space-x-2 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all">
+                                <span>Jakarta</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Styled Map Container -->
+                    <div class="relative w-full h-56 sm:h-64 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+                        <!-- Dark Grid Pattern Background simulating map lines -->
+                        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#F59E0B 1px, transparent 1px); background-size: 20px 20px;"></div>
+                        <!-- Vector roads mockup -->
+                        <svg class="absolute inset-0 w-full h-full opacity-30 stroke-slate-600" fill="none">
+                            <path d="M-50,100 Q150,50 350,180 T800,120" stroke-width="3"/>
+                            <path d="M100,-20 Q200,150 450,300" stroke-width="2"/>
+                            <path d="M300,-10 Q320,120 700,280" stroke-width="2"/>
+                        </svg>
+
+                        <!-- Map Hotspot Pins -->
+                        <!-- Pin 1: Jakarta Pusat Callout -->
+                        <div class="absolute top-1/2 left-3/4 -translate-x-1/2 -translate-y-1/2 flex items-center space-x-2">
+                            <div class="relative">
+                                <div class="w-4 h-4 rounded-full bg-amber-500 pulse-gold"></div>
+                                <div class="w-2 h-2 rounded-full bg-white absolute top-1 left-1"></div>
+                            </div>
+                            <!-- Popup Badge -->
+                            <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700 px-3 py-1.5 rounded-xl text-white shadow-xl">
+                                <div class="text-[11px] font-bold">Jakarta Pusat</div>
+                                <div class="text-[10px] text-amber-400 font-medium">432 perjalanan</div>
+                            </div>
+                        </div>
+
+                        <!-- Pin 2: Jakarta Barat Pin -->
+                        <div class="absolute top-1/3 left-1/4">
+                            <div class="w-7 h-7 rounded-full bg-amber-500/20 border border-amber-500 flex items-center justify-center text-amber-400 text-xs">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                        </div>
+
+                        <!-- Pin 3: Jakarta Selatan Pin -->
+                        <div class="absolute bottom-1/4 left-1/2">
+                            <div class="w-7 h-7 rounded-full bg-amber-500/20 border border-amber-500 flex items-center justify-center text-amber-400 text-xs">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                        </div>
+
+                        <!-- Pin 4: Jakarta Utara Pin -->
+                        <div class="absolute top-1/4 left-1/2">
+                            <div class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500 flex items-center justify-center text-amber-400 text-[10px]">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 1 Col: Recent Activities List -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-bolt"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">Aktivitas Terbaru</h3>
+                                    <p class="text-xs text-slate-500">Aktivitas terbaru di platform</p>
+                                </div>
+                            </div>
+                            <a href="#" class="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center space-x-1 transition-colors">
+                                <span>Lihat Semua</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
+
+                        <!-- Activity List Items -->
+                        <div class="space-y-3.5">
+
+                            <!-- Item 1 -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xs flex-shrink-0">
+                                        <i class="fa-solid fa-car"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-800">Perjalanan selesai</h4>
+                                        <p class="text-[11px] text-slate-400">ALM-3287 · 8.2 km</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] text-slate-400 font-medium">2 mnt lalu</span>
+                            </div>
+
+                            <!-- Item 2 -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xs flex-shrink-0">
+                                        <i class="fa-solid fa-percent"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-800">Pembelian drive baru</h4>
+                                        <p class="text-[11px] text-slate-400">Driver: Budi Santoso</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] text-slate-400 font-medium">5 mnt lalu</span>
+                            </div>
+
+                            <!-- Item 3 -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs flex-shrink-0">
+                                        <i class="fa-solid fa-user-plus"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-800">Pelanggan baru</h4>
+                                        <p class="text-[11px] text-slate-400">Siti Nurhaliza</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] text-slate-400 font-medium">10 mnt lalu</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- JavaScript Logic & Chart Setup -->
+    <script>
+        // Mobile Sidebar Drawer Controls
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function toggleSidebar() {
+            const isHidden = sidebar.classList.contains('-translate-x-full');
+            if (isHidden) {
+                sidebar.classList.remove('-translate-x-full');
+                sidebarOverlay.classList.remove('hidden');
+                setTimeout(() => sidebarOverlay.classList.remove('opacity-0'), 10);
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                sidebarOverlay.classList.add('opacity-0');
+                setTimeout(() => sidebarOverlay.classList.add('hidden'), 300);
+            }
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleSidebar);
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+
+        // Helper function for mini sparklines
+        function createSparkline(canvasId, lineColor, fillColor, dataPoints) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            
+            const gradient = ctx.createLinearGradient(0, 0, 0, 40);
+            gradient.addColorStop(0, fillColor);
+            gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dataPoints.map((_, i) => i),
+                    datasets: [{
+                        data: dataPoints,
+                        borderColor: lineColor,
+                        borderWidth: 2,
+                        fill: true,
+                        backgroundColor: gradient,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Initialize Sparklines
+        window.addEventListener('DOMContentLoaded', () => {
+            createSparkline('sparkline1', '#F59E0B', 'rgba(245, 158, 11, 0.25)', [12, 15, 14, 18, 17, 22, 25]);
+            createSparkline('sparkline2', '#3B82F6', 'rgba(59, 130, 246, 0.25)', [10, 18, 14, 20, 22, 21, 28]);
+            createSparkline('sparkline3', '#10B981', 'rgba(16, 185, 129, 0.25)', [8, 12, 15, 11, 17, 19, 22]);
+            createSparkline('sparkline4', '#A855F7', 'rgba(168, 85, 247, 0.25)', [15, 13, 18, 20, 19, 26, 30]);
+
+            // Main Revenue Area Chart
+            const revCtx = document.getElementById('revenueChart').getContext('2d');
+            const revGradient = revCtx.createLinearGradient(0, 0, 0, 250);
+            revGradient.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
+            revGradient.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+
+            new Chart(revCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+                    datasets: [{
+                        label: 'Pendapatan',
+                        data: [2.5, 5.5, 3.8, 11.5, 10.2, 16.5, 18.42],
+                        borderColor: '#D97706',
+                        borderWidth: 3.5,
+                        backgroundColor: revGradient,
+                        fill: true,
+                        tension: 0.45,
+                        pointBackgroundColor: '#F59E0B',
+                        pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 2,
+                        pointRadius: [0, 4, 4, 4, 4, 0, 6],
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            titleFont: { size: 10, family: 'Plus Jakarta Sans' },
+                            bodyFont: { size: 12, weight: 'bold', family: 'Plus Jakarta Sans' },
+                            padding: 10,
+                            cornerRadius: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Rp ${context.raw.toFixed(3).replace('.', '.')}0.000`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#94A3B8' }
+                        },
+                        y: {
+                            grid: { color: 'rgba(226, 232, 240, 0.6)', borderDash: [4, 4] },
+                            ticks: {
+                                font: { family: 'Plus Jakarta Sans', size: 10 },
+                                color: '#94A3B8',
+                                callback: function(value) { return value + ' jt'; }
+                            },
+                            min: 0,
+                            max: 20
+                        }
+                    }
+                }
+            });
+
+            // Service Distribution Doughnut Chart
+            const distCtx = document.getElementById('distributionChart').getContext('2d');
+            new Chart(distCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Car Regular', 'Car Premium', 'Car Electric'],
+                    datasets: [{
+                        data: [52, 34, 14],
+                        backgroundColor: ['#F59E0B', '#0F172A', '#38BDF8'],
+                        borderWidth: 4,
+                        borderColor: '#FFFFFF',
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            padding: 8,
+                            cornerRadius: 8,
+                            bodyFont: { family: 'Plus Jakarta Sans', size: 11 }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
